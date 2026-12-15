@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Order #{{ order.id }} | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dash-hero {
+        background: linear-gradient(120deg, #3d0f75 0%, #5b1fa6 50%, #8a2be2 100%);
+        border-radius: 24px;
+        padding: 24px 30px;
+        color: #fff;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 26px;
+    }
+
+    .dash-hero h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .dash-hero p {
+        margin: 4px 0 0;
+        opacity: .9;
+        font-weight: 500;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .staff-pill {
+        background: #ffd23f;
+        color: #3d0f75;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .back-link {
+        display: inline-block;
+        background: rgba(255, 255, 255, .22);
+        color: #fff !important;
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .back-link:hover {
+        background: rgba(255, 255, 255, .35);
+    }
+
+    /* ---------- Panels ---------- */
+    .panel {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: 0 8px 24px rgba(91, 31, 166, .08);
+        margin-bottom: 24px;
+    }
+
+    .panel-title {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .panel-title .badge-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #8a2be2;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    /* ---------- Status badges ---------- */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .3px;
+        background: #eee8f9;
+        color: #5b1fa6;
+    }
+
+    .status-pending   { background: #fff4e0; color: #c26a00; }
+    .status-paid      { background: #e6f7ea; color: #0c831f; }
+    .status-processing,
+    .status-confirmed { background: #e8f0ff; color: #1d4ed8; }
+    .status-shipped   { background: #f1e8ff; color: #6d28d9; }
+    .status-delivered { background: #e6f7ea; color: #0c831f; }
+    .status-cancelled,
+    .status-failed,
+    .status-refunded  { background: #ffe8ee; color: #d91e4f; }
+
+    /* ---------- Customer ---------- */
+    .address-box {
+        background: #f7f2ff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        line-height: 1.8;
+        color: #3a3a4a;
+        font-weight: 500;
+    }
+
+    .address-box .name {
+        font-weight: 800;
+        color: #1c1c28;
+        font-size: 16px;
+    }
+
+    .address-box i {
+        color: #8a2be2;
+        margin-right: 6px;
+    }
+
+    /* ---------- Items ---------- */
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 0;
+        border-bottom: 1px dashed #e4d8f7;
+    }
+
+    .order-item:last-of-type {
+        border-bottom: 0;
+    }
+
+    .item-img {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        flex-shrink: 0;
+    }
+
+    .item-img-placeholder {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #b9a6d9;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .item-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .item-name {
+        font-weight: 700;
+        margin: 0 0 3px;
+        color: #1c1c28;
+    }
+
+    .item-qty {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        background: #f1e8ff;
+        color: #5b1fa6;
+        padding: 2px 10px;
+        border-radius: 999px;
+    }
+
+    .item-cost {
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .order-total {
+        display: flex;
+        justify-content: space-between;
+        border-top: 2px dashed #e4d8f7;
+        margin-top: 8px;
+        padding-top: 16px;
+        font-size: 22px;
+        font-weight: 800;
+        color: #1c1c28;
+    }
+
+    /* ---------- Payment ---------- */
+    .pay-row {
+        padding: 12px 0;
+        border-bottom: 1px dashed #e4d8f7;
+    }
+
+    .pay-row:last-child {
+        border-bottom: 0;
+    }
+
+    .pay-row small {
+        display: block;
+        color: #7a7a8c;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 2px;
+    }
+
+    .pay-row code {
+        font-family: Consolas, monospace;
+        background: #f7f2ff;
+        color: #5b1fa6;
+        padding: 3px 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        word-break: break-all;
+    }
+
+    /* ---------- Status form (form.as_p) ---------- */
+    .status-form p {
+        margin-bottom: 16px;
+    }
+
+    .status-form label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+        color: #3d0f75;
+    }
+
+    .status-form select,
+    .status-form input[type="text"],
+    .status-form textarea {
+        width: 100%;
+        border: 2px solid #ece4fb;
+        border-radius: 14px;
+        background: #faf7ff;
+        padding: 11px 14px;
+        font-family: inherit;
+    }
+
+    .status-form select:focus,
+    .status-form input:focus,
+    .status-form textarea:focus {
+        outline: none;
+        border-color: #5b1fa6;
+        background: #fff;
+        box-shadow: 0 0 0 .2rem rgba(91, 31, 166, .15);
+    }
+
+    .status-form .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 6px;
+        color: #d91e4f;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-form .helptext {
+        display: block;
+        color: #7a7a8c;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .btn-update {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #5b1fa6, #ff3269);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-update:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(255, 50, 105, .35);
+    }
+
+    .email-hint {
+        margin-top: 12px;
+        text-align: center;
+        color: #7a7a8c;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .btn-back {
+        display: inline-block;
+        border: 1.5px solid #ff3269;
+        color: #ff3269;
+        background: #fff0f4;
+        font-weight: 700;
+        padding: 10px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-back:hover {
+        background: #ff3269;
+        color: #fff;
+    }
+
+    @media (max-width: 576px) {
+        .dash-hero h1 { font-size: 24px; }
+        .panel { padding: 18px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Hero -->
+<div class="dash-hero">
+
+    <div>
+        <h1><i class="bi bi-receipt"></i> Manage Order #{{ order.id }}</h1>
+        <p>
+            Current status:
+            <span class="status-badge status-{{ order.status|lower }}">
+                {{ order.get_status_display }}
+            </span>
+        </p>
+    </div>
+
+    <div class="hero-actions">
+        <span class="staff-pill"><i class="bi bi-shield-check"></i> Staff</span>
+        <a href="{% url 'orders:dashboard_list' %}" class="back-link">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+
+<div class="row g-4">
+
+    <!-- Left column: customer, payment, status -->
+    <div class="col-lg-5">
+
+        <!-- Customer -->
+        <div class="panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-person"></i></span>
+                Customer
+            </div>
+
+            <div class="address-box">
+
+                <div class="name">{{ order.full_name }}</div>
+
+                <div><i class="bi bi-envelope"></i>{{ order.email }}</div>
+
+                {% if order.phone %}
+                    <div><i class="bi bi-telephone"></i>{{ order.phone }}</div>
+                {% endif %}
+
+                <div>
+                    <i class="bi bi-house"></i>{{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}
+                </div>
+
+                <div>
+                    <i class="bi bi-pin-map"></i>{{ order.city }}, {{ order.state }} {{ order.postal_code }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Payment -->
+        <div class="panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-credit-card"></i></span>
+                Payment
+            </div>
+
+            <div class="pay-row">
+                <small>Razorpay order ID</small>
+                <code>{{ order.razorpay_order_id|default:"—" }}</code>
+            </div>
+
+            <div class="pay-row">
+                <small>Razorpay payment ID</small>
+                <code>{{ order.razorpay_payment_id|default:"—" }}</code>
+            </div>
+
+        </div>
+
+
+        <!-- Update status -->
+        <div class="panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-arrow-repeat"></i></span>
+                Update Status
+            </div>
+
+            <form method="post" class="status-form">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn-update">
+                    <i class="bi bi-check2-circle"></i> Update Status
+                </button>
+
+                <div class="email-hint">
+                    <i class="bi bi-envelope-check"></i>
+                    The customer is emailed when the status changes.
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Right column: items -->
+    <div class="col-lg-7">
+
+        <div class="panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-basket"></i></span>
+                Items
+            </div>
+
+            {% for item in order.items.all %}
+
+                <div class="order-item">
+
+                    {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}"
+                             alt="{{ item.product.name }}"
+                             class="item-img">
+                    {% else %}
+                        <div class="item-img-placeholder">
+                            <i class="bi bi-image"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="item-info">
+                        <p class="item-name">{{ item.product.name }}</p>
+                        <span class="item-qty">{{ item.quantity }} x ₹{{ item.price }}</span>
+                    </div>
+
+                    <div class="item-cost">₹{{ item.get_cost }}</div>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="order-total">
+                <span>Total</span>
+                <span>₹{{ order.get_total_cost }}</span>
+            </div>
+
+        </div>
+
+        <a href="{% url 'orders:dashboard_list' %}" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

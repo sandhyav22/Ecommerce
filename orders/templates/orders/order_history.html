@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .orders-hero {
+        background: linear-gradient(120deg, #5b1fa6 0%, #8a2be2 55%, #ff3269 100%);
+        border-radius: 24px;
+        padding: 24px 30px;
+        color: #fff;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 26px;
+    }
+
+    .orders-hero h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .orders-hero p {
+        margin: 4px 0 0;
+        opacity: .9;
+        font-weight: 500;
+    }
+
+    .orders-pill {
+        background: rgba(255, 255, 255, .22);
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-weight: 600;
+    }
+
+    /* ---------- Order card ---------- */
+    .order-card {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 20px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        transition: box-shadow .2s, transform .2s;
+    }
+
+    .order-card:hover {
+        box-shadow: 0 10px 26px rgba(91, 31, 166, .14);
+        transform: translateY(-3px);
+    }
+
+    .order-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #8a2be2;
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+        flex-shrink: 0;
+    }
+
+    .order-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .order-number {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 2px;
+        color: #1c1c28;
+    }
+
+    .order-date {
+        color: #7a7a8c;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .order-total {
+        text-align: right;
+        min-width: 90px;
+    }
+
+    .order-total small {
+        display: block;
+        color: #7a7a8c;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .order-total strong {
+        font-size: 19px;
+        font-weight: 800;
+        color: #1c1c28;
+    }
+
+    /* ---------- Status badges ---------- */
+    .status-badge {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .3px;
+        background: #eee8f9;
+        color: #5b1fa6;
+    }
+
+    .status-pending   { background: #fff4e0; color: #c26a00; }
+    .status-paid      { background: #e6f7ea; color: #0c831f; }
+    .status-processing,
+    .status-confirmed { background: #e8f0ff; color: #1d4ed8; }
+    .status-shipped   { background: #f1e8ff; color: #6d28d9; }
+    .status-delivered { background: #e6f7ea; color: #0c831f; }
+    .status-cancelled,
+    .status-failed,
+    .status-refunded  { background: #ffe8ee; color: #d91e4f; }
+
+    .btn-view {
+        border: 1.5px solid #ff3269;
+        color: #ff3269;
+        background: #fff0f4;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 9px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .btn-view:hover {
+        background: #ff3269;
+        color: #fff;
+    }
+
+    /* ---------- Empty state ---------- */
+    .empty-orders {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 24px;
+        padding: 70px 20px;
+        text-align: center;
+    }
+
+    .empty-orders .icon-circle {
+        width: 110px;
+        height: 110px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        display: grid;
+        place-items: center;
+        font-size: 48px;
+        color: #8a2be2;
+    }
+
+    .empty-orders h3 {
+        font-weight: 800;
+    }
+
+    @media (max-width: 576px) {
+        .orders-hero h1 { font-size: 24px; }
+
+        .order-card {
+            flex-wrap: wrap;
+        }
+
+        .order-total {
+            text-align: left;
+        }
+
+        .btn-view {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Hero -->
+<div class="orders-hero">
+
+    <div>
+        <h1><i class="bi bi-box-seam"></i> Your Orders</h1>
+        <p>Track everything you've ordered from E-Basket ⚡</p>
+    </div>
+
+    <div class="orders-pill">
+        {{ orders|length }} Order{{ orders|length|pluralize }}
+    </div>
+
+</div>
+
+
+{% for order in orders %}
+
+    <div class="order-card">
+
+        <div class="order-icon">
+            <i class="bi bi-bag-check"></i>
+        </div>
+
+        <div class="order-main">
+
+            <h5 class="order-number">Order #{{ order.id }}</h5>
+
+            <div class="order-date">
+                <i class="bi bi-calendar3"></i>
+                {{ order.created_at|date:"d M Y" }}
+            </div>
+
+            <div class="mt-2">
+                <span class="status-badge status-{{ order.status|lower }}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="order-total">
+            <small>Total</small>
+            <strong>₹{{ order.get_total_cost }}</strong>
+        </div>
+
+        <a href="{% url 'orders:detail' order.id %}" class="btn-view">
+            View Details <i class="bi bi-arrow-right"></i>
+        </a>
+
+    </div>
+
+{% empty %}
+
+    <div class="empty-orders">
+
+        <div class="icon-circle">
+            <i class="bi bi-box2"></i>
+        </div>
+
+        <h3>No orders yet</h3>
+
+        <p class="text-muted">
+            You haven't placed any orders yet. Fresh groceries are waiting!
+        </p>
+
+        <a href="{% url 'products:list' %}" class="btn btn-success px-4 py-2 mt-2">
+            <i class="bi bi-bag"></i> Start Shopping
+        </a>
+
+    </div>
+
+{% endfor %}
+
+{% endblock %}

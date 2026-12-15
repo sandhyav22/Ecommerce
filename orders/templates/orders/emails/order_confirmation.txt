@@ -1,0 +1,17 @@
+Hi	{{	order.full_name	}},
+Thanks	for	your	order!	We've	received	your	payment	and	your	order	is	
+being	processed.
+Order	#{{	order.id	}}
+Placed	on	{{	order.created_at|date:"d	M	Y,	H:i"	}}
+Items:
+{%	for	item	in	order.items.all	%}-	{{	item.quantity	}}	x	{{	
+item.product.name	}}	—	₹{{	item.get_cost	}}
+{%	endfor	%}
+Total:	₹{{	order.get_total_cost	}}
+Shipping	to:
+{{	order.address_line1	}}{%	if	order.address_line2	%},	{{	
+order.address_line2	}}{%	endif	%}
+{{	order.city	}},	{{	order.state	}}	{{	order.postal_code	}}
+You	can	view	your	order	anytime	at:
+{{	order_url	}}
+Thanks	for	shopping	with	us!

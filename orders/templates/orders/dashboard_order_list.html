@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+
+{% block title %}Order Dashboard | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dash-hero {
+        background: linear-gradient(120deg, #3d0f75 0%, #5b1fa6 50%, #8a2be2 100%);
+        border-radius: 24px;
+        padding: 24px 30px;
+        color: #fff;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .dash-hero h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .dash-hero p {
+        margin: 4px 0 0;
+        opacity: .9;
+        font-weight: 500;
+    }
+
+    .staff-pill {
+        background: #ffd23f;
+        color: #3d0f75;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    /* ---------- Stat cards ---------- */
+    .stat-card {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 6px 18px rgba(91, 31, 166, .08);
+        height: 100%;
+    }
+
+    .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+        flex-shrink: 0;
+    }
+
+    .stat-icon.purple { background: #f1e8ff; color: #6d28d9; }
+    .stat-icon.green  { background: #e6f7ea; color: #0c831f; }
+
+    .stat-card small {
+        display: block;
+        color: #7a7a8c;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .stat-card .value {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1c1c28;
+        line-height: 1.1;
+    }
+
+    /* ---------- Status counts ---------- */
+    .status-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .status-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: #eee8f9;
+        color: #5b1fa6;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .status-chip .count {
+        background: rgba(255, 255, 255, .8);
+        border-radius: 999px;
+        padding: 1px 9px;
+        font-weight: 800;
+    }
+
+    /* ---------- Status colours (shared) ---------- */
+    .status-pending   { background: #fff4e0; color: #c26a00; }
+    .status-paid      { background: #e6f7ea; color: #0c831f; }
+    .status-processing,
+    .status-confirmed { background: #e8f0ff; color: #1d4ed8; }
+    .status-shipped   { background: #f1e8ff; color: #6d28d9; }
+    .status-delivered { background: #e6f7ea; color: #0c831f; }
+    .status-cancelled,
+    .status-failed,
+    .status-refunded  { background: #ffe8ee; color: #d91e4f; }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .3px;
+        background: #eee8f9;
+        color: #5b1fa6;
+        white-space: nowrap;
+    }
+
+    /* ---------- Filter bar ---------- */
+    .filter-bar {
+        background: #fff;
+        border-radius: 20px;
+        padding: 16px;
+        box-shadow: 0 6px 18px rgba(91, 31, 166, .08);
+        margin-bottom: 20px;
+    }
+
+    .filter-bar input[type="text"],
+    .filter-bar select {
+        width: 100%;
+        min-height: 46px;
+        border: 2px solid #ece4fb;
+        border-radius: 14px;
+        background: #faf7ff;
+        padding: 10px 14px;
+        font-family: inherit;
+    }
+
+    .filter-bar input:focus,
+    .filter-bar select:focus {
+        outline: none;
+        border-color: #5b1fa6;
+        background: #fff;
+        box-shadow: 0 0 0 .2rem rgba(91, 31, 166, .15);
+    }
+
+    .btn-filter {
+        width: 100%;
+        min-height: 46px;
+        border: 0;
+        border-radius: 14px;
+        background: #5b1fa6;
+        color: #fff;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .btn-filter:hover {
+        background: #3d0f75;
+    }
+
+    /* ---------- Table ---------- */
+    .table-panel {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 24px;
+        padding: 8px 12px;
+        box-shadow: 0 8px 24px rgba(91, 31, 166, .08);
+        overflow-x: auto;
+    }
+
+    .dash-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .dash-table th {
+        text-align: left;
+        padding: 14px 12px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        color: #7a7a8c;
+        font-weight: 700;
+        border-bottom: 2px solid #f1e8ff;
+        white-space: nowrap;
+    }
+
+    .dash-table td {
+        padding: 14px 12px;
+        border-bottom: 1px dashed #e4d8f7;
+        vertical-align: middle;
+        font-weight: 500;
+    }
+
+    .dash-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .dash-table tbody tr:hover {
+        background: #faf7ff;
+    }
+
+    .order-no {
+        font-weight: 800;
+        color: #5b1fa6;
+    }
+
+    .cust-name {
+        font-weight: 700;
+        color: #1c1c28;
+        display: block;
+    }
+
+    .cust-email {
+        font-size: 13px;
+        color: #7a7a8c;
+    }
+
+    .row-total {
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .btn-manage {
+        border: 1.5px solid #ff3269;
+        color: #ff3269;
+        background: #fff0f4;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 7px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .btn-manage:hover {
+        background: #ff3269;
+        color: #fff;
+    }
+
+    .empty-row {
+        text-align: center;
+        padding: 50px 10px !important;
+        color: #7a7a8c;
+    }
+
+    .empty-row i {
+        display: block;
+        font-size: 44px;
+        color: #b9a6d9;
+        margin-bottom: 8px;
+    }
+
+    /* ---------- Pagination ---------- */
+    .pager {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        margin-top: 26px;
+        flex-wrap: wrap;
+    }
+
+    .pager a {
+        background: #fff;
+        border: 2px solid #ece4fb;
+        color: #5b1fa6;
+        font-weight: 700;
+        padding: 8px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .pager a:hover {
+        background: #5b1fa6;
+        border-color: #5b1fa6;
+        color: #fff;
+    }
+
+    .pager .page-info {
+        font-weight: 600;
+        color: #4a4a5a;
+    }
+
+    @media (max-width: 576px) {
+        .dash-hero h1 { font-size: 24px; }
+        .stat-card .value { font-size: 24px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Hero -->
+<div class="dash-hero">
+
+    <div>
+        <h1><i class="bi bi-speedometer2"></i> Order Dashboard</h1>
+        <p>Track and manage every E-Basket order ⚡</p>
+    </div>
+
+    <span class="staff-pill"><i class="bi bi-shield-check"></i> Staff</span>
+
+</div>
+
+
+<!-- Stats -->
+<div class="row g-3">
+
+    <div class="col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon purple"><i class="bi bi-box-seam"></i></div>
+            <div>
+                <small>Total Orders</small>
+                <div class="value">{{ stats.total_orders }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="bi bi-currency-rupee"></i></div>
+            <div>
+                <small>Total Revenue</small>
+                <div class="value">₹{{ stats.total_revenue|default:0 }}</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Status counts -->
+<div class="status-strip">
+
+    {% for s in status_counts %}
+
+        <span class="status-chip status-{{ s.status|lower }}">
+            {{ s.status|capfirst }}
+            <span class="count">{{ s.count }}</span>
+        </span>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- Filter -->
+<div class="filter-bar">
+
+    <form method="get">
+
+        <div class="row g-3 align-items-center">
+
+            <div class="col-lg-6 col-md-5">
+                <input type="text"
+                       name="q"
+                       placeholder="Search name or email..."
+                       value="{{ query }}">
+            </div>
+
+            <div class="col-lg-4 col-md-4">
+                <select name="status">
+                    <option value="">All statuses</option>
+                    {% for value, label in statuses %}
+                        <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-lg-2 col-md-3">
+                <button type="submit" class="btn-filter">
+                    <i class="bi bi-funnel"></i> Filter
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- Orders table -->
+<div class="table-panel">
+
+    <table class="dash-table">
+
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for order in page_obj %}
+
+                <tr>
+
+                    <td><span class="order-no">#{{ order.id }}</span></td>
+
+                    <td>
+                        <span class="cust-name">{{ order.full_name }}</span>
+                        <span class="cust-email">{{ order.email }}</span>
+                    </td>
+
+                    <td>{{ order.created_at|date:"d M Y" }}</td>
+
+                    <td>
+                        <span class="status-badge status-{{ order.status|lower }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+
+                    <td class="row-total">₹{{ order.get_total_cost }}</td>
+
+                    <td>
+                        <a href="{% url 'orders:dashboard_detail' order.id %}"
+                           class="btn-manage">
+                            Manage <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="6" class="empty-row">
+                        <i class="bi bi-inbox"></i>
+                        No orders found.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<!-- Pagination -->
+<div class="pager">
+
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&status={{ selected_status|urlencode }}&q={{ query|urlencode }}">
+            <i class="bi bi-chevron-left"></i> Previous
+        </a>
+    {% endif %}
+
+    <span class="page-info">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&status={{ selected_status|urlencode }}&q={{ query|urlencode }}">
+            Next <i class="bi bi-chevron-right"></i>
+        </a>
+    {% endif %}
+
+</div>
+
+{% endblock %}

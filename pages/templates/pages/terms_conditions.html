@@ -1,0 +1,123 @@
+{% extends "pages/page_base.html" %}
+
+{% block page_title %}Terms &amp; Conditions{% endblock %}
+{% block hero_title %}Terms &amp; Conditions{% endblock %}
+{% block hero_sub %}Please read these terms before using {{ support.store_name }}.{% endblock %}
+{% block hero_icon %}<i class="bi bi-file-earmark-text"></i>{% endblock %}
+
+{% block page_content %}
+
+<div class="panel policy">
+
+    <span class="updated-tag">Last updated: {{ support.last_updated }}</span>
+
+    <p>
+        Welcome to {{ support.store_name }}. By accessing or using this website
+        you agree to these Terms &amp; Conditions. If you do not agree, please do
+        not use the website.
+    </p>
+
+    <h2>1. Your account</h2>
+    <ul>
+        <li>You must provide accurate information when you register and place orders.</li>
+        <li>You are responsible for keeping your password confidential and for all activity under your account.</li>
+        <li>Please tell us immediately if you suspect unauthorised use of your account.</li>
+    </ul>
+
+    <h2>2. Products and availability</h2>
+    <p>
+        We try to show product names, images, descriptions and prices
+        accurately, but small errors can occur. Products are subject to
+        availability, and an item may go out of stock before your order is
+        confirmed. Product images are for illustration, and the actual item
+        (especially fresh produce) may vary slightly in size, shape and colour.
+    </p>
+
+    <h2>3. Prices and payment</h2>
+    <ul>
+        <li>All prices are shown in Indian Rupees (₹).</li>
+        <li>We may change prices at any time, but the price you see when you place your order is the price you pay.</li>
+        <li>Payments are processed securely through Razorpay. An order is confirmed only after your payment is successfully verified.</li>
+    </ul>
+
+    <h2>4. Orders</h2>
+    <p>
+        Placing an order is an offer to buy. We may refuse or cancel an order
+        in cases such as a product being unavailable, a pricing error, an
+        address we cannot deliver to, or suspected fraud. If we cancel an order
+        you have already paid for, the amount is refunded to your original
+        payment method.
+    </p>
+
+    <h2>5. Delivery</h2>
+    <p>
+        We aim to deliver quickly, but delivery times are estimates and can be
+        affected by distance, traffic, weather and other factors outside our
+        control. Please make sure someone is available to receive the order at
+        the address you provide.
+    </p>
+
+    <h2>6. Returns and refunds</h2>
+    <p>
+        Returns and refunds are handled as described in our
+        <a href="{% url 'pages:returns' %}">Return Policy</a>.
+    </p>
+
+    <h2>7. Reviews and user content</h2>
+    <p>
+        If you post a product review, you confirm that it is honest and does
+        not contain unlawful, abusive or misleading content. We may remove
+        reviews that break these rules.
+    </p>
+
+    <h2>8. Acceptable use</h2>
+    <ul>
+        <li>Do not misuse the website, attempt to gain unauthorised access, or interfere with its operation.</li>
+        <li>Do not use the website for any unlawful purpose.</li>
+        <li>Do not place orders using false details or someone else's payment method without permission.</li>
+    </ul>
+
+    <h2>9. Limitation of liability</h2>
+    <p>
+        To the fullest extent permitted by law, {{ support.store_name }} is not
+        liable for indirect or consequential losses arising from your use of
+        the website. Our total liability for any order is limited to the amount
+        you paid for that order.
+    </p>
+
+    <h2>10. Privacy</h2>
+    <p>
+        Your use of the website is also governed by our
+        <a href="{% url 'pages:privacy' %}">Privacy Policy</a>.
+    </p>
+
+    <h2>11. Changes to these terms</h2>
+    <p>
+        We may update these terms from time to time. Continued use of the
+        website after a change means you accept the updated terms.
+    </p>
+
+    <h2>12. Governing law</h2>
+    <p>
+        These terms are governed by the laws of India. Any dispute is subject
+        to the jurisdiction of the courts in the city where our business is
+        located.
+    </p>
+
+    <h2>13. Contact us</h2>
+    <div class="contact-row">
+        <i class="bi bi-envelope-fill"></i>
+        <a href="mailto:{{ support.email }}">{{ support.email }}</a>
+    </div>
+    <div class="contact-row">
+        <i class="bi bi-telephone-fill"></i>
+        <a href="tel:{{ support.phone|cut:' ' }}">{{ support.phone }}</a>
+    </div>
+    <div class="contact-row">
+        <i class="bi bi-geo-alt-fill"></i>
+        <span>{{ support.address }}</span>
+    </div>
+
+</div>
+
+{% endblock %}

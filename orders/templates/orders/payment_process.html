@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}Pay for Order #{{ order.id }} | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pay-hero {
+        background: linear-gradient(120deg, #5b1fa6 0%, #8a2be2 55%, #ff3269 100%);
+        border-radius: 24px;
+        padding: 24px 30px;
+        color: #fff;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 26px;
+    }
+
+    .pay-hero h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .pay-hero p {
+        margin: 4px 0 0;
+        opacity: .9;
+        font-weight: 500;
+    }
+
+    .steps {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .step {
+        background: rgba(255, 255, 255, .22);
+        padding: 6px 14px;
+        border-radius: 999px;
+    }
+
+    .step.active {
+        background: #ffd23f;
+        color: #3d0f75;
+    }
+
+    /* ---------- Panels ---------- */
+    .panel {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 24px;
+        padding: 26px;
+        box-shadow: 0 8px 24px rgba(91, 31, 166, .08);
+        height: 100%;
+    }
+
+    .panel-title {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .panel-title .badge-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #8a2be2;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    /* ---------- Items ---------- */
+    .pay-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px dashed #e4d8f7;
+    }
+
+    .pay-item:last-of-type {
+        border-bottom: 0;
+    }
+
+    .pay-item-name {
+        font-weight: 600;
+        margin: 0;
+        color: #1c1c28;
+        font-size: 15px;
+    }
+
+    .pay-item-qty {
+        display: inline-block;
+        margin-top: 3px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #f1e8ff;
+        color: #5b1fa6;
+        padding: 2px 10px;
+        border-radius: 999px;
+    }
+
+    .pay-item-cost {
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* ---------- Pay box ---------- */
+    .amount-box {
+        text-align: center;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        border-radius: 20px;
+        padding: 26px 16px;
+        margin-bottom: 22px;
+    }
+
+    .amount-box small {
+        display: block;
+        color: #5b1fa6;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .amount-box .amount {
+        font-size: 40px;
+        font-weight: 800;
+        color: #1c1c28;
+        line-height: 1.1;
+    }
+
+    .btn-pay {
+        display: block;
+        width: 100%;
+        padding: 16px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #5b1fa6, #ff3269);
+        color: #fff;
+        font-size: 18px;
+        font-weight: 700;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-pay:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(255, 50, 105, .35);
+    }
+
+    .secure-row {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 16px;
+        color: #7a7a8c;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .secure-row i {
+        color: #0c831f;
+        margin-right: 4px;
+    }
+
+    @media (max-width: 576px) {
+        .pay-hero h1 { font-size: 24px; }
+        .panel { padding: 18px; }
+        .amount-box .amount { font-size: 34px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Hero -->
+<div class="pay-hero">
+
+    <div>
+        <h1><i class="bi bi-credit-card-2-front"></i> Payment</h1>
+        <p>Almost there. Complete your payment to confirm Order #{{ order.id }} ⚡</p>
+    </div>
+
+    <div class="steps">
+        <span class="step">1 Cart</span>
+        <span class="step">2 Details</span>
+        <span class="step active">3 Payment</span>
+    </div>
+
+</div>
+
+
+<div class="row g-4 justify-content-center">
+
+    <!-- Order items -->
+    <div class="col-lg-5 order-2 order-lg-1">
+
+        <div class="panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-basket"></i></span>
+                Order #{{ order.id }}
+            </div>
+
+            {% for item in order.items.all %}
+
+                <div class="pay-item">
+
+                    <div>
+                        <p class="pay-item-name">{{ item.product.name }}</p>
+                        <span class="pay-item-qty">{{ item.quantity }} x ₹{{ item.price }}</span>
+                    </div>
+
+                    <div class="pay-item-cost">₹{{ item.get_cost }}</div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Pay -->
+    <div class="col-lg-5 order-1 order-lg-2">
+
+        <div class="panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-wallet2"></i></span>
+                Pay for Order #{{ order.id }}
+            </div>
+
+            <div class="amount-box">
+                <small>Total Amount</small>
+                <div class="amount">₹{{ order.get_total_cost }}</div>
+            </div>
+
+            <button type="button" id="rzp-button" class="btn-pay">
+                <i class="bi bi-lock-fill"></i> Pay with Razorpay
+            </button>
+
+            <div class="secure-row">
+                <span><i class="bi bi-shield-check"></i>Secure payment</span>
+                <span><i class="bi bi-credit-card"></i>Cards, UPI &amp; more</span>
+            </div>
+
+            <form id="payment-verify-form"
+                  method="post"
+                  action="{% url 'orders:payment_verify' order.id %}"
+                  style="display: none;">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="razorpay_order_id"
+                       id="id_razorpay_order_id">
+
+                <input type="hidden"
+                       name="razorpay_payment_id"
+                       id="id_razorpay_payment_id">
+
+                <input type="hidden"
+                       name="razorpay_signature"
+                       id="id_razorpay_signature">
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+document.getElementById("rzp-button").onclick = function (e) {
+
+    e.preventDefault();
+
+    var options = {
+        key: "{{ razorpay_key_id|escapejs }}",
+
+        amount: "{{ amount_paise }}",
+
+        currency: "INR",
+
+        name: "E-Basket",
+
+        description: "Order #{{ order.id }}",
+
+        order_id: "{{ order.razorpay_order_id|escapejs }}",
+
+        handler: function (response) {
+
+            document.getElementById("id_razorpay_order_id").value =
+                response.razorpay_order_id;
+
+            document.getElementById("id_razorpay_payment_id").value =
+                response.razorpay_payment_id;
+
+            document.getElementById("id_razorpay_signature").value =
+                response.razorpay_signature;
+
+            document.getElementById("payment-verify-form").submit();
+        },
+
+        prefill: {
+            name: "{{ order.full_name|escapejs }}",
+            email: "{{ order.email|escapejs }}",
+            contact: "{{ order.phone|escapejs }}"
+        },
+
+        theme: {
+            color: "#5b1fa6"
+        }
+    };
+
+    var rzp = new Razorpay(options);
+
+    rzp.on("payment.failed", function (response) {
+        alert("Payment failed: " + response.error.description);
+    });
+
+    rzp.open();
+};
+</script>
+
+{% endblock %}

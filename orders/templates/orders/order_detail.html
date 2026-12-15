@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-hero {
+        background: linear-gradient(120deg, #5b1fa6 0%, #8a2be2 55%, #ff3269 100%);
+        border-radius: 24px;
+        padding: 24px 30px;
+        color: #fff;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 26px;
+    }
+
+    .detail-hero h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .detail-hero p {
+        margin: 4px 0 0;
+        opacity: .92;
+        font-weight: 500;
+    }
+
+    .back-link {
+        display: inline-block;
+        background: rgba(255, 255, 255, .22);
+        color: #fff !important;
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .back-link:hover {
+        background: rgba(255, 255, 255, .35);
+    }
+
+    /* ---------- Panels ---------- */
+    .panel {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: 0 8px 24px rgba(91, 31, 166, .08);
+        height: 100%;
+    }
+
+    .panel-title {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .panel-title .badge-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #8a2be2;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    /* ---------- Status badges ---------- */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .3px;
+        background: #eee8f9;
+        color: #5b1fa6;
+    }
+
+    .status-pending   { background: #fff4e0; color: #c26a00; }
+    .status-paid      { background: #e6f7ea; color: #0c831f; }
+    .status-processing,
+    .status-confirmed { background: #e8f0ff; color: #1d4ed8; }
+    .status-shipped   { background: #f1e8ff; color: #6d28d9; }
+    .status-delivered { background: #e6f7ea; color: #0c831f; }
+    .status-cancelled,
+    .status-failed,
+    .status-refunded  { background: #ffe8ee; color: #d91e4f; }
+
+    /* ---------- Info rows ---------- */
+    .info-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px dashed #e4d8f7;
+        font-weight: 500;
+        color: #4a4a5a;
+    }
+
+    .info-row:last-child {
+        border-bottom: 0;
+    }
+
+    .info-row span:last-child {
+        font-weight: 700;
+        color: #1c1c28;
+    }
+
+    .address-box {
+        background: #f7f2ff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        line-height: 1.8;
+        color: #3a3a4a;
+        font-weight: 500;
+    }
+
+    .address-box .name {
+        font-weight: 800;
+        color: #1c1c28;
+        font-size: 16px;
+    }
+
+    .address-box i {
+        color: #8a2be2;
+        margin-right: 6px;
+    }
+
+    /* ---------- Items ---------- */
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px dashed #e4d8f7;
+    }
+
+    .order-item:last-of-type {
+        border-bottom: 0;
+    }
+
+    .item-img {
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        flex-shrink: 0;
+    }
+
+    .item-img-placeholder {
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #b9a6d9;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .item-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .item-name {
+        font-weight: 700;
+        margin: 0 0 4px;
+        color: #1c1c28;
+    }
+
+    .item-qty {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        background: #f1e8ff;
+        color: #5b1fa6;
+        padding: 2px 10px;
+        border-radius: 999px;
+    }
+
+    .item-cost {
+        font-weight: 800;
+        font-size: 17px;
+        white-space: nowrap;
+    }
+
+    .order-total {
+        display: flex;
+        justify-content: space-between;
+        border-top: 2px dashed #e4d8f7;
+        margin-top: 8px;
+        padding-top: 16px;
+        font-size: 22px;
+        font-weight: 800;
+        color: #1c1c28;
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin-top: 22px;
+        border: 1.5px solid #ff3269;
+        color: #ff3269;
+        background: #fff0f4;
+        font-weight: 700;
+        padding: 10px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-back:hover {
+        background: #ff3269;
+        color: #fff;
+    }
+
+    @media (max-width: 576px) {
+        .detail-hero h1 { font-size: 24px; }
+        .panel { padding: 18px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Hero -->
+<div class="detail-hero">
+
+    <div>
+        <h1><i class="bi bi-receipt"></i> Order #{{ order.id }}</h1>
+        <p>Placed on {{ order.created_at|date:"d M Y, H:i" }}</p>
+    </div>
+
+    <a href="{% url 'orders:history' %}" class="back-link">
+        <i class="bi bi-arrow-left"></i> Back to Orders
+    </a>
+
+</div>
+
+
+<div class="row g-4">
+
+    <!-- Order info + Shipping -->
+    <div class="col-lg-5">
+
+        <div class="panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-info-circle"></i></span>
+                Order Info
+            </div>
+
+            <div class="info-row">
+                <span>Status</span>
+                <span>
+                    <span class="status-badge status-{{ order.status|lower }}">
+                        {{ order.get_status_display }}
+                    </span>
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span>Order Number</span>
+                <span>#{{ order.id }}</span>
+            </div>
+
+            <div class="info-row">
+                <span>Date</span>
+                <span>{{ order.created_at|date:"d M Y" }}</span>
+            </div>
+
+            <div class="info-row">
+                <span>Total</span>
+                <span>₹{{ order.get_total_cost }}</span>
+            </div>
+
+
+            <div class="panel-title mt-4">
+                <span class="badge-icon"><i class="bi bi-geo-alt"></i></span>
+                Shipping To
+            </div>
+
+            <div class="address-box">
+
+                <div class="name">{{ order.full_name }}</div>
+
+                <div>
+                    <i class="bi bi-house"></i>{{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}
+                </div>
+
+                <div>
+                    <i class="bi bi-pin-map"></i>{{ order.city }}, {{ order.state }} {{ order.postal_code }}
+                </div>
+
+                {% if order.phone %}
+                    <div><i class="bi bi-telephone"></i>{{ order.phone }}</div>
+                {% endif %}
+
+                <div><i class="bi bi-envelope"></i>{{ order.email }}</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Items -->
+    <div class="col-lg-7">
+
+        <div class="panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-basket"></i></span>
+                Items
+            </div>
+
+            {% for item in order.items.all %}
+
+                <div class="order-item">
+
+                    {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}"
+                             alt="{{ item.product.name }}"
+                             class="item-img">
+                    {% else %}
+                        <div class="item-img-placeholder">
+                            <i class="bi bi-image"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="item-info">
+                        <p class="item-name">{{ item.product.name }}</p>
+                        <span class="item-qty">
+                            {{ item.quantity }} x ₹{{ item.price }}
+                        </span>
+                    </div>
+
+                    <div class="item-cost">
+                        ₹{{ item.get_cost }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="order-total">
+                <span>Total</span>
+                <span>₹{{ order.get_total_cost }}</span>
+            </div>
+
+            <a href="{% url 'orders:history' %}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Orders
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

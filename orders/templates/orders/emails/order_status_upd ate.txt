@@ -1,0 +1,6 @@
+Hi	{{	order.full_name	}},
+Your	order	#{{	order.id	}}	status	has	been	updated	to:	{{	
+order.get_status_display	}}
+You	can	view	your	order	anytime	at:
+{{	order_url	}}
+Thanks	for	shopping	with	us!

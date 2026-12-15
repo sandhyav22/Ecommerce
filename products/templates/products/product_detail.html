@@ -1,0 +1,669 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ---------- Main product panel ---------- */
+    .product-detail-wrapper {
+        background: #fff;
+        padding: 28px;
+        border-radius: 28px;
+        border: 1px solid #efe8fb;
+        box-shadow: 0 10px 30px rgba(91, 31, 166, .10);
+        margin-bottom: 40px;
+    }
+
+    .image-frame {
+        position: relative;
+        border-radius: 22px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+    }
+
+    .detail-image {
+        width: 100%;
+        height: 420px;
+        object-fit: cover;
+        display: block;
+        transition: transform .4s;
+    }
+
+    .image-frame:hover .detail-image {
+        transform: scale(1.05);
+    }
+
+    .detail-placeholder {
+        height: 420px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 70px;
+        color: #b9a6d9;
+    }
+
+    .time-tag {
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        background: #fff;
+        color: #0c831f;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 5px 12px;
+        border-radius: 999px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+    }
+
+    .detail-name {
+        font-size: 32px;
+        font-weight: 800;
+        color: #1c1c28;
+    }
+
+    .detail-price {
+        font-size: 32px;
+        font-weight: 800;
+        color: #1c1c28;
+        display: inline-block;
+    }
+
+    .price-note {
+        font-size: 13px;
+        color: #7a7a8c;
+        font-weight: 500;
+        margin-left: 8px;
+    }
+
+    .detail-description {
+        color: #5a5a6a;
+        line-height: 1.8;
+        font-weight: 500;
+    }
+
+    /* ---------- Stock badge ---------- */
+    .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 7px 16px;
+        border-radius: 999px;
+    }
+
+    .stock-badge.in   { background: #eaf8ec; color: #0c831f; }
+    .stock-badge.low  { background: #fff4e0; color: #c26a00; animation: pulse 1.4s infinite; }
+    .stock-badge.out  { background: #ffe8ee; color: #d91e4f; }
+
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 122, 61, .45); }
+        50%      { box-shadow: 0 0 0 8px rgba(255, 122, 61, 0); }
+    }
+
+    /* ---------- Cart form ---------- */
+    .qty-label {
+        font-weight: 700;
+        font-size: 14px;
+        color: #3d0f75;
+        margin-bottom: 6px;
+    }
+
+    .quantity-input {
+        max-width: 120px;
+        border: 2px solid #ece4fb;
+        border-radius: 14px;
+        background: #faf7ff;
+        padding: 11px 14px;
+        font-weight: 700;
+    }
+
+    .quantity-input:focus {
+        border-color: #5b1fa6;
+        box-shadow: 0 0 0 .2rem rgba(91, 31, 166, .15);
+        background: #fff;
+    }
+
+    .btn-cart {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #5b1fa6, #ff3269);
+        color: #fff;
+        font-size: 17px;
+        font-weight: 700;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-cart:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(255, 50, 105, .35);
+    }
+
+    .btn-cart:disabled {
+        background: #d9d4e3;
+        color: #8d8799;
+        cursor: not-allowed;
+    }
+
+    .btn-wish {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        border: 1.5px solid #ff3269;
+        border-radius: 14px;
+        background: #fff0f4;
+        color: #ff3269;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .btn-wish:hover {
+        background: #ff3269;
+        color: #fff;
+    }
+
+    /* ---------- Section headings ---------- */
+    .section-heading {
+        font-weight: 800;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-heading .badge-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #8a2be2;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    /* ---------- Related products ---------- */
+    .related-card {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        padding: 12px;
+        border-radius: 20px;
+        height: 100%;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .related-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 14px 30px rgba(91, 31, 166, .16);
+    }
+
+    .related-img {
+        height: 130px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+
+    .related-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .related-img.empty {
+        display: grid;
+        place-items: center;
+        color: #b9a6d9;
+        font-size: 32px;
+    }
+
+    .related-card a {
+        text-decoration: none;
+        color: #1c1c28;
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .related-card a:hover {
+        color: #5b1fa6;
+    }
+
+    .related-price {
+        color: #1c1c28;
+        font-weight: 800;
+    }
+
+    /* ---------- Reviews ---------- */
+    .review-section {
+        background: #fff;
+        padding: 28px;
+        border-radius: 28px;
+        border: 1px solid #efe8fb;
+        margin-top: 30px;
+        box-shadow: 0 8px 24px rgba(91, 31, 166, .08);
+    }
+
+    .review-card {
+        padding: 16px 0;
+        border-bottom: 1px dashed #e4d8f7;
+    }
+
+    .review-card:last-child {
+        border-bottom: none;
+    }
+
+    .review-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #5b1fa6, #ff3269);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .review-rating {
+        background: #fff7e0;
+        color: #b7791f;
+        font-weight: 800;
+        font-size: 13px;
+        padding: 3px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .review-form p {
+        margin-bottom: 16px;
+    }
+
+    .review-form label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+        color: #3d0f75;
+    }
+
+    .review-form input[type="text"],
+    .review-form input[type="number"],
+    .review-form textarea,
+    .review-form select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #ece4fb;
+        border-radius: 14px;
+        background: #faf7ff;
+        font-family: inherit;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .review-form input:focus,
+    .review-form textarea:focus,
+    .review-form select:focus {
+        outline: none;
+        border-color: #5b1fa6;
+        background: #fff;
+        box-shadow: 0 0 0 .2rem rgba(91, 31, 166, .15);
+    }
+
+    .review-form .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 6px;
+        color: #d91e4f;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-review {
+        border: 0;
+        border-radius: 14px;
+        background: #5b1fa6;
+        color: #fff;
+        font-weight: 700;
+        padding: 12px 28px;
+        transition: .2s;
+    }
+
+    .btn-review:hover {
+        background: #3d0f75;
+    }
+
+    @media (max-width: 767px) {
+        .detail-image,
+        .detail-placeholder {
+            height: 290px;
+        }
+
+        .detail-name { font-size: 25px; }
+        .detail-price { font-size: 27px; }
+        .product-detail-wrapper { padding: 18px; }
+        .review-section { padding: 20px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Product Details -->
+<div class="product-detail-wrapper">
+
+    <div class="row g-4 align-items-center">
+
+        <!-- Product Image -->
+        <div class="col-lg-6">
+
+            <div class="image-frame">
+
+                {% if product.image %}
+
+                    <img
+                        src="{{ product.image.url }}"
+                        alt="{{ product.name }}"
+                        class="detail-image"
+                    >
+
+                {% else %}
+
+                    <div class="detail-placeholder">
+                        <i class="bi bi-image"></i>
+                    </div>
+
+                {% endif %}
+
+                <span class="time-tag">⚡ 10 MINS</span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Product Information -->
+        <div class="col-lg-6">
+
+            <h1 class="detail-name mb-2">
+                {{ product.name }}
+            </h1>
+
+            <div class="mb-3">
+                <span class="detail-price">₹{{ product.price }}</span>
+                <span class="price-note">Inclusive of all taxes</span>
+            </div>
+
+            {% if product.description %}
+                <div class="detail-description mb-4">
+                    {{ product.description }}
+                </div>
+            {% endif %}
+
+
+            <!-- Stock Status (count hidden; only warns when 1 is left) -->
+            <div class="mb-4">
+
+                {% if product.in_stock %}
+
+                    {% if product.stock == 1 %}
+
+                        <span class="stock-badge low">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            Only 1 left!
+                        </span>
+
+                    {% else %}
+
+                        <span class="stock-badge in">
+                            <i class="bi bi-check-circle-fill"></i>
+                            In Stock
+                        </span>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <span class="stock-badge out">
+                        <i class="bi bi-x-circle-fill"></i>
+                        Out of Stock
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Add to Cart -->
+            <form
+                method="post"
+                action="{% url 'cart:add' product.id %}"
+                class="mb-3"
+            >
+
+                {% csrf_token %}
+
+                <label class="qty-label">
+                    Quantity
+                </label>
+
+                <input
+                    type="number"
+                    name="quantity"
+                    value="1"
+                    min="1"
+                    max="{{ product.stock }}"
+                    class="form-control quantity-input mb-3"
+                    {% if not product.in_stock %}disabled{% endif %}
+                >
+
+                <button
+                    type="submit"
+                    class="btn-cart"
+                    {% if not product.in_stock %}disabled{% endif %}
+                >
+
+                    <i class="bi bi-cart-plus"></i>
+                    Add to Cart
+
+                </button>
+
+            </form>
+
+
+            <!-- Wishlist -->
+            {% if user.is_authenticated %}
+
+                <form
+                    method="post"
+                    action="{% url 'wishlist:toggle' product.id %}"
+                >
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ request.get_full_path }}"
+                    >
+
+                    <button type="submit" class="btn-wish">
+
+                        {% if product.id in wishlist_product_ids %}
+
+                            <i class="bi bi-heart-fill"></i>
+                            Remove from Wishlist
+
+                        {% else %}
+
+                            <i class="bi bi-heart"></i>
+                            Add to Wishlist
+
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Related Products -->
+<div class="mb-5">
+
+    <h2 class="section-heading">
+        <span class="badge-icon"><i class="bi bi-grid"></i></span>
+        Related Products
+    </h2>
+
+    <div class="row g-4">
+
+        {% for rp in related_products %}
+
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="related-card">
+
+                    {% if rp.image %}
+                        <div class="related-img">
+                            <img src="{{ rp.image.url }}" alt="{{ rp.name }}">
+                        </div>
+                    {% else %}
+                        <div class="related-img empty">
+                            <i class="bi bi-image"></i>
+                        </div>
+                    {% endif %}
+
+                    <a href="{% url 'products:detail' rp.slug %}">
+                        {{ rp.name }}
+                    </a>
+
+                    <p class="related-price mt-1 mb-0">
+                        ₹{{ rp.price }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+                <p class="text-muted">
+                    No related products available.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- Customer Reviews -->
+<div class="review-section">
+
+    <h2 class="section-heading">
+        <span class="badge-icon"><i class="bi bi-star"></i></span>
+        Customer Reviews
+    </h2>
+
+
+    {% for review in product.reviews.all %}
+
+        <div class="review-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="review-avatar">
+                        {{ review.name|slice:":1"|upper }}
+                    </div>
+
+                    <strong>
+                        {{ review.name }}
+                    </strong>
+
+                </div>
+
+                <span class="review-rating">
+                    {{ review.rating }} ★
+                </span>
+
+            </div>
+
+            <p class="text-muted mt-2 mb-0">
+                {{ review.comment }}
+            </p>
+
+        </div>
+
+    {% empty %}
+
+        <p class="text-muted">
+            No reviews yet. Be the first to review this product!
+        </p>
+
+    {% endfor %}
+
+
+    <!-- Write a Review -->
+    <div class="mt-4">
+
+        <h4 class="fw-bold mb-3">
+            Write a Review
+        </h4>
+
+        {% if user.is_authenticated %}
+
+            <form method="post" class="review-form">
+
+                {% csrf_token %}
+
+                {{ review_form.as_p }}
+
+                <button type="submit" class="btn-review mt-2">
+
+                    <i class="bi bi-send"></i>
+                    Submit Review
+
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="alert alert-info">
+
+                <i class="bi bi-info-circle"></i>
+
+                <a href="{% url 'accounts:login' %}"
+                   class="alert-link">
+
+                    Log in
+
+                </a>
+
+                to write a review.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-hero {
+        background: linear-gradient(120deg, #5b1fa6 0%, #8a2be2 55%, #ff3269 100%);
+        border-radius: 24px;
+        padding: 24px 30px;
+        color: #fff;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 26px;
+    }
+
+    .checkout-hero h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .checkout-hero p {
+        margin: 4px 0 0;
+        opacity: .9;
+        font-weight: 500;
+    }
+
+    .steps {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .step {
+        background: rgba(255, 255, 255, .22);
+        padding: 6px 14px;
+        border-radius: 999px;
+    }
+
+    .step.active {
+        background: #ffd23f;
+        color: #3d0f75;
+    }
+
+    /* ---------- Panels ---------- */
+    .panel {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: 0 8px 24px rgba(91, 31, 166, .08);
+    }
+
+    .panel-title {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .panel-title .badge-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #8a2be2;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    .summary-panel {
+        position: sticky;
+        top: 100px;
+    }
+
+    /* ---------- Summary items ---------- */
+    .sum-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px dashed #e4d8f7;
+    }
+
+    .sum-item:last-of-type {
+        border-bottom: 0;
+    }
+
+    .sum-name {
+        font-weight: 600;
+        color: #1c1c28;
+        margin: 0;
+        font-size: 15px;
+    }
+
+    .sum-qty {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #f1e8ff;
+        color: #5b1fa6;
+        padding: 2px 10px;
+        border-radius: 999px;
+    }
+
+    .sum-price {
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .sum-total {
+        display: flex;
+        justify-content: space-between;
+        border-top: 2px dashed #e4d8f7;
+        margin-top: 8px;
+        padding-top: 16px;
+        font-size: 22px;
+        font-weight: 800;
+        color: #1c1c28;
+    }
+
+    .delivery-note {
+        margin-top: 14px;
+        background: #eaf8ec;
+        color: #0c831f;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 10px 14px;
+        border-radius: 12px;
+    }
+
+    /* ---------- Form fields ---------- */
+    .checkout-form label,
+    .checkout-form .form-label {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+        color: #3d0f75;
+    }
+
+    .checkout-form input[type="text"],
+    .checkout-form input[type="email"],
+    .checkout-form input[type="tel"],
+    .checkout-form input[type="number"],
+    .checkout-form select,
+    .checkout-form textarea {
+        width: 100%;
+        border: 2px solid #ece4fb;
+        border-radius: 14px;
+        background: #faf7ff;
+        padding: 11px 14px;
+        font-family: inherit;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .checkout-form input:focus,
+    .checkout-form select:focus,
+    .checkout-form textarea:focus {
+        outline: none;
+        border-color: #5b1fa6;
+        background: #fff;
+        box-shadow: 0 0 0 .2rem rgba(91, 31, 166, .15);
+    }
+
+    .checkout-form input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #5b1fa6;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .checkout-form .form-check {
+        background: #f7f2ff;
+        border-radius: 14px;
+        padding: 12px 16px;
+    }
+
+    .checkout-form .form-check label {
+        margin: 0;
+        color: #4a4a5a;
+    }
+
+    .checkout-form .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 4px 0 0;
+        color: #d91e4f;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-place-order {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        padding: 15px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #5b1fa6, #ff3269);
+        color: #fff;
+        font-size: 17px;
+        font-weight: 700;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-place-order:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(255, 50, 105, .35);
+    }
+
+    .secure-note {
+        text-align: center;
+        margin-top: 12px;
+        color: #7a7a8c;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    @media (max-width: 991px) {
+        .summary-panel {
+            position: static;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .checkout-hero h1 { font-size: 24px; }
+        .panel { padding: 18px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Hero -->
+<div class="checkout-hero">
+
+    <div>
+        <h1><i class="bi bi-bag-check"></i> Checkout</h1>
+        <p>Just a few details and your groceries are on the way ⚡</p>
+    </div>
+
+    <div class="steps">
+        <span class="step">1 Cart</span>
+        <span class="step active">2 Details</span>
+        <span class="step">3 Payment</span>
+    </div>
+
+</div>
+
+
+<div class="row g-4">
+
+    <!-- Shipping Details -->
+    <div class="col-lg-7 order-2 order-lg-1">
+
+        <div class="panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-geo-alt"></i></span>
+                Shipping Details
+            </div>
+
+            <form method="post" class="checkout-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    {% if field.name != "save_address" %}
+
+                        <div class="mb-3">
+
+                            <label
+                                for="{{ field.id_for_label }}"
+                                class="form-label"
+                            >
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.errors %}
+                                <div class="text-danger small">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+
+                            {% if field.help_text %}
+                                <div class="form-text">
+                                    {{ field.help_text }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="form-check mb-3">
+                            {{ field }}
+
+                            <label
+                                for="{{ field.id_for_label }}"
+                                class="form-check-label"
+                            >
+                                {{ field.label }}
+                            </label>
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                <button type="submit" class="btn-place-order">
+                    Place Order <i class="bi bi-arrow-right"></i>
+                </button>
+
+                <div class="secure-note">
+                    <i class="bi bi-shield-lock"></i>
+                    Secure payment on the next step
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Order Summary -->
+    <div class="col-lg-5 order-1 order-lg-2">
+
+        <div class="panel summary-panel">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-receipt"></i></span>
+                Order Summary
+            </div>
+
+            {% for item in cart %}
+
+                <div class="sum-item">
+
+                    <div>
+                        <p class="sum-name">{{ item.product.name }}</p>
+                        <span class="sum-qty">Qty: {{ item.quantity }}</span>
+                    </div>
+
+                    <div class="sum-price">
+                        ₹{{ item.total_price }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="sum-total">
+                <span>Total</span>
+                <span>₹{{ cart.get_total_price }}</span>
+            </div>
+
+            <div class="delivery-note">
+                ⚡ Delivery in about 10 minutes
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

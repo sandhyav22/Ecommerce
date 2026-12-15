@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Login | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-wrap {
+        max-width: 460px;
+        margin: 10px auto 0;
+    }
+
+    .auth-hero {
+        background: linear-gradient(120deg, #5b1fa6 0%, #8a2be2 55%, #ff3269 100%);
+        border-radius: 28px 28px 0 0;
+        padding: 32px 28px 56px;
+        color: #fff;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-hero::before,
+    .auth-hero::after {
+        content: "🥦";
+        position: absolute;
+        font-size: 44px;
+        opacity: .25;
+    }
+
+    .auth-hero::before { left: 20px; top: 14px; }
+
+    .auth-hero::after {
+        content: "🍊";
+        right: 20px;
+        top: 20px;
+    }
+
+    .auth-logo {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: #fff;
+        color: #5b1fa6;
+        display: grid;
+        place-items: center;
+        font-size: 34px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, .2);
+    }
+
+    .auth-hero h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0 0 4px;
+    }
+
+    .auth-hero p {
+        margin: 0;
+        font-weight: 500;
+        opacity: .92;
+    }
+
+    .auth-card {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 0 0 28px 28px;
+        padding: 28px;
+        margin-top: -28px;
+        position: relative;
+        box-shadow: 0 14px 34px rgba(91, 31, 166, .14);
+    }
+
+    /* Wrap the card top with rounded overlap */
+    .auth-card::before {
+        content: "";
+        position: absolute;
+        top: -28px;
+        left: 0;
+        right: 0;
+        height: 28px;
+        background: #fff;
+        border-radius: 28px 28px 0 0;
+        border: 1px solid #efe8fb;
+        border-bottom: 0;
+    }
+
+    .auth-form p {
+        margin-bottom: 18px;
+    }
+
+    .auth-form label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+        color: #3d0f75;
+    }
+
+    .auth-form input[type="text"],
+    .auth-form input[type="password"],
+    .auth-form input[type="email"] {
+        width: 100%;
+        border: 2px solid #ece4fb;
+        border-radius: 14px;
+        background: #faf7ff;
+        padding: 12px 16px;
+        font-family: inherit;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .auth-form input:focus {
+        outline: none;
+        border-color: #5b1fa6;
+        background: #fff;
+        box-shadow: 0 0 0 .2rem rgba(91, 31, 166, .15);
+    }
+
+    .auth-form .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 6px;
+        color: #d91e4f;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .auth-form .helptext {
+        display: block;
+        color: #7a7a8c;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .error-box {
+        background: #ffe8ee;
+        color: #d91e4f;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-login {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #5b1fa6, #ff3269);
+        color: #fff;
+        font-size: 17px;
+        font-weight: 700;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(255, 50, 105, .35);
+    }
+
+    .switch-box {
+        text-align: center;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 2px dashed #e4d8f7;
+        color: #4a4a5a;
+        font-weight: 500;
+    }
+
+    .switch-box a {
+        color: #ff3269;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .switch-box a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 576px) {
+        .auth-card { padding: 22px; }
+        .auth-hero h1 { font-size: 24px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="auth-wrap">
+
+    <!-- Hero -->
+    <div class="auth-hero">
+
+        <div class="auth-logo">
+            <i class="bi bi-shop"></i>
+        </div>
+
+        <h1>Welcome back!</h1>
+
+        <p>Login to get fresh groceries in 10 minutes ⚡</p>
+
+    </div>
+
+
+    <!-- Card -->
+    <div class="auth-card">
+
+        {% if form.errors %}
+            <div class="error-box">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                Invalid username or password.
+            </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="btn-login">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+            </button>
+
+        </form>
+
+        <div class="switch-box">
+            Don't have an account?
+            <a href="{% url 'accounts:register' %}">Register</a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

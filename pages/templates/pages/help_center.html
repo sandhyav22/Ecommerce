@@ -1,0 +1,203 @@
+{% extends "pages/page_base.html" %}
+
+{% block page_title %}Help Center{% endblock %}
+{% block hero_title %}Help Center{% endblock %}
+{% block hero_sub %}How can we help you today?{% endblock %}
+
+{% block page_css %}
+<style>
+    .topic-card {
+        display: block;
+        height: 100%;
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 22px;
+        padding: 22px;
+        text-decoration: none;
+        color: #1c1c28;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .topic-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 30px rgba(91, 31, 166, .16);
+        color: #1c1c28;
+    }
+
+    .topic-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #8a2be2;
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+        margin-bottom: 14px;
+    }
+
+    .topic-card h3 {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 6px;
+    }
+
+    .topic-card p {
+        margin: 0;
+        color: #7a7a8c;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.6;
+    }
+
+    .topic-card .go {
+        display: inline-block;
+        margin-top: 12px;
+        color: #ff3269;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .quick-q a {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px dashed #e4d8f7;
+        color: #1c1c28;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .quick-q a:last-child {
+        border-bottom: 0;
+    }
+
+    .quick-q a:hover {
+        color: #5b1fa6;
+    }
+
+    .quick-q i {
+        color: #b9a6d9;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+
+<!-- Search shortcut -->
+<form method="get" action="{% url 'pages:faqs' %}" class="mb-4">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text"
+               name="q"
+               class="form-control"
+               placeholder="Search for help, e.g. refund, delivery, payment..."
+               aria-label="Search help">
+        <button type="submit" class="btn btn-success px-4">Search</button>
+    </div>
+</form>
+
+
+<!-- Topics -->
+<div class="row g-4 mb-4">
+
+    <div class="col-6 col-lg-4">
+        <a href="{% if user.is_authenticated %}{% url 'orders:history' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+           class="topic-card">
+            <div class="topic-icon"><i class="bi bi-box-seam"></i></div>
+            <h3>Track my orders</h3>
+            <p>See the status and details of everything you've ordered.</p>
+            <span class="go">My Orders <i class="bi bi-arrow-right"></i></span>
+        </a>
+    </div>
+
+    {% for cat in categories %}
+
+        <div class="col-6 col-lg-4">
+            <a href="{% url 'pages:faqs' %}#{{ cat.id }}" class="topic-card">
+                <div class="topic-icon"><i class="bi {{ cat.icon }}"></i></div>
+                <h3>{{ cat.title }}</h3>
+                <p>{{ cat.questions|length }} answer{{ cat.questions|length|pluralize }} to common questions.</p>
+                <span class="go">View answers <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+<div class="row g-4">
+
+    <!-- Popular questions -->
+    <div class="col-lg-7">
+
+        <div class="panel h-100">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-question-circle"></i></span>
+                Popular questions
+            </div>
+
+            <div class="quick-q">
+                <a href="{% url 'pages:faqs' %}#orders">
+                    How do I place an order? <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="{% url 'pages:faqs' %}#delivery">
+                    How long does delivery take? <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="{% url 'pages:faqs' %}#payments">
+                    Money was deducted but my order failed <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="{% url 'pages:returns' %}">
+                    How do I return or get a refund? <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="{% url 'pages:faqs' %}#account">
+                    How do I update my address? <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Contact -->
+    <div class="col-lg-5">
+
+        <div class="panel h-100">
+
+            <div class="panel-title">
+                <span class="badge-icon"><i class="bi bi-headset"></i></span>
+                Still need help?
+            </div>
+
+            <div class="contact-row">
+                <i class="bi bi-envelope-fill"></i>
+                <a href="mailto:{{ support.email }}">{{ support.email }}</a>
+            </div>
+
+            <div class="contact-row">
+                <i class="bi bi-telephone-fill"></i>
+                <a href="tel:{{ support.phone|cut:' ' }}">{{ support.phone }}</a>
+            </div>
+
+            <div class="contact-row">
+                <i class="bi bi-clock-fill"></i>
+                <span>{{ support.hours }}</span>
+            </div>
+
+            <div class="contact-row">
+                <i class="bi bi-geo-alt-fill"></i>
+                <span>{{ support.address }}</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

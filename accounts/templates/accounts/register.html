@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Register | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-wrap {
+        max-width: 540px;
+        margin: 10px auto 0;
+    }
+
+    .auth-hero {
+        background: linear-gradient(120deg, #ff3269 0%, #8a2be2 50%, #5b1fa6 100%);
+        border-radius: 28px 28px 0 0;
+        padding: 32px 28px 56px;
+        color: #fff;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-hero::before {
+        content: "🥔";
+        position: absolute;
+        left: 20px;
+        top: 14px;
+        font-size: 44px;
+        opacity: .25;
+    }
+
+    .auth-hero::after {
+        content: "🥝";
+        position: absolute;
+        right: 20px;
+        top: 20px;
+        font-size: 44px;
+        opacity: .25;
+    }
+
+    .auth-logo {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: #fff;
+        color: #5b1fa6;
+        display: grid;
+        place-items: center;
+        font-size: 34px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, .2);
+    }
+
+    .auth-hero h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0 0 4px;
+    }
+
+    .auth-hero p {
+        margin: 0;
+        font-weight: 500;
+        opacity: .92;
+    }
+
+    .perks {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+    }
+
+    .perk {
+        background: rgba(255, 255, 255, .22);
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .auth-card {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 0 0 28px 28px;
+        padding: 28px;
+        margin-top: -28px;
+        position: relative;
+        box-shadow: 0 14px 34px rgba(91, 31, 166, .14);
+    }
+
+    .auth-card::before {
+        content: "";
+        position: absolute;
+        top: -28px;
+        left: 0;
+        right: 0;
+        height: 28px;
+        background: #fff;
+        border-radius: 28px 28px 0 0;
+        border: 1px solid #efe8fb;
+        border-bottom: 0;
+    }
+
+    /* ---------- Form fields (form.as_p) ---------- */
+    .auth-form p {
+        margin-bottom: 18px;
+    }
+
+    .auth-form label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+        color: #3d0f75;
+    }
+
+    .auth-form input[type="text"],
+    .auth-form input[type="password"],
+    .auth-form input[type="email"],
+    .auth-form input[type="tel"],
+    .auth-form input[type="number"],
+    .auth-form select,
+    .auth-form textarea {
+        width: 100%;
+        border: 2px solid #ece4fb;
+        border-radius: 14px;
+        background: #faf7ff;
+        padding: 12px 16px;
+        font-family: inherit;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .auth-form input:focus,
+    .auth-form select:focus,
+    .auth-form textarea:focus {
+        outline: none;
+        border-color: #5b1fa6;
+        background: #fff;
+        box-shadow: 0 0 0 .2rem rgba(91, 31, 166, .15);
+    }
+
+    .auth-form .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 6px;
+        color: #d91e4f;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Password rules list and help text */
+    .auth-form .helptext {
+        display: block;
+        color: #7a7a8c;
+        font-size: 12px;
+        margin-top: 6px;
+        line-height: 1.6;
+    }
+
+    .auth-form .helptext ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        color: #7a7a8c;
+    }
+
+    /* ---------- Error summary ---------- */
+    .error-summary {
+        background: #ffe8ee;
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 20px;
+        color: #d91e4f;
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    .error-summary strong {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-weight: 800;
+    }
+
+    .error-summary p {
+        margin: 0 0 4px;
+    }
+
+    .btn-register {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #5b1fa6, #ff3269);
+        color: #fff;
+        font-size: 17px;
+        font-weight: 700;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(255, 50, 105, .35);
+    }
+
+    .switch-box {
+        text-align: center;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 2px dashed #e4d8f7;
+        color: #4a4a5a;
+        font-weight: 500;
+    }
+
+    .switch-box a {
+        color: #ff3269;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .switch-box a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 576px) {
+        .auth-card { padding: 22px; }
+        .auth-hero h1 { font-size: 24px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="auth-wrap">
+
+    <!-- Hero -->
+    <div class="auth-hero">
+
+        <div class="auth-logo">
+            <i class="bi bi-person-plus-fill"></i>
+        </div>
+
+        <h1>Create an Account</h1>
+
+        <p>Register to start shopping with us.</p>
+
+        <div class="perks">
+            <span class="perk">⚡ 10 min delivery</span>
+            <span class="perk">🥦 Fresh picks</span>
+            <span class="perk">❤️ Wishlist</span>
+        </div>
+
+    </div>
+
+
+    <!-- Card -->
+    <div class="auth-card">
+
+        <!-- Form Errors -->
+        {% if form.errors %}
+
+            <div class="error-summary">
+
+                <strong>
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    Please correct the following errors:
+                </strong>
+
+                {% for field in form %}
+
+                    {% for error in field.errors %}
+
+                        <p>{{ field.label }}: {{ error }}</p>
+
+                    {% endfor %}
+
+                {% endfor %}
+
+                {% for error in form.non_field_errors %}
+
+                    <p>{{ error }}</p>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Registration Form -->
+        <form method="post" class="auth-form">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="btn-register">
+                <i class="bi bi-person-check"></i> Register
+            </button>
+
+        </form>
+
+
+        <!-- Login Link -->
+        <div class="switch-box">
+            Already have an account?
+            <a href="{% url 'accounts:login' %}">Login</a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

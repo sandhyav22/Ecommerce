@@ -1,0 +1,173 @@
+{% extends "pages/page_base.html" %}
+
+{% block page_title %}Return Policy{% endblock %}
+{% block hero_title %}Return &amp; Refund Policy{% endblock %}
+{% block hero_sub %}Something not right with your order? We'll make it right.{% endblock %}
+{% block hero_icon %}<i class="bi bi-arrow-counterclockwise"></i>{% endblock %}
+
+{% block page_css %}
+<style>
+    .step-row {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        padding: 14px 0;
+        border-bottom: 1px dashed #e4d8f7;
+    }
+
+    .step-row:last-child {
+        border-bottom: 0;
+    }
+
+    .step-no {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #5b1fa6, #ff3269);
+        color: #fff;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+
+    .step-row h3 {
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0 0 4px;
+    }
+
+    .step-row p {
+        margin: 0;
+        color: #4a4a5a;
+        font-weight: 500;
+        line-height: 1.7;
+    }
+
+    .ok-list li::marker { color: #0c831f; }
+    .no-list li::marker { color: #d91e4f; }
+</style>
+{% endblock %}
+
+{% block page_content %}
+
+<div class="panel policy">
+
+    <span class="updated-tag">Last updated: {{ support.last_updated }}</span>
+
+    <p>
+        We want you to be happy with every order from {{ support.store_name }}.
+        If something is wrong with what you received, here is how returns and
+        refunds work.
+    </p>
+
+    <div class="note-box">
+        <i class="bi bi-info-circle-fill"></i>
+        Because we sell fresh and perishable items, please check your order
+        when it arrives and report any problem as soon as possible,
+        ideally within <strong>24 hours of delivery</strong>.
+    </div>
+
+    <h2>Eligible for return or refund</h2>
+    <ul class="ok-list">
+        <li>The item is damaged, spoiled, rotten or past its expiry date.</li>
+        <li>You received the wrong item.</li>
+        <li>An item from your order is missing.</li>
+        <li>The quantity or quality is clearly different from what you ordered.</li>
+        <li>You were charged for an order that was not placed or could not be fulfilled.</li>
+    </ul>
+
+    <h2>Not eligible</h2>
+    <ul class="no-list">
+        <li>Items you changed your mind about after they were delivered in good condition.</li>
+        <li>Fresh produce, or items that were used, opened or partly consumed, unless there is a quality problem.</li>
+        <li>Problems reported long after delivery, when we can no longer check the item.</li>
+        <li>Small natural variations in size, shape or colour of fresh produce.</li>
+    </ul>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-title">
+        <span class="badge-icon"><i class="bi bi-list-check"></i></span>
+        How to request a return or refund
+    </div>
+
+    <div class="step-row">
+        <div class="step-no">1</div>
+        <div>
+            <h3>Find your order number</h3>
+            <p>
+                Open <a href="{% if user.is_authenticated %}{% url 'orders:history' %}{% else %}{% url 'accounts:login' %}{% endif %}">My Orders</a>
+                and note the order number (for example, Order #12).
+            </p>
+        </div>
+    </div>
+
+    <div class="step-row">
+        <div class="step-no">2</div>
+        <div>
+            <h3>Contact support</h3>
+            <p>
+                Email <a href="mailto:{{ support.email }}">{{ support.email }}</a>
+                or call <a href="tel:{{ support.phone|cut:' ' }}">{{ support.phone }}</a>
+                ({{ support.hours }}) with your order number and a clear photo of the item.
+            </p>
+        </div>
+    </div>
+
+    <div class="step-row">
+        <div class="step-no">3</div>
+        <div>
+            <h3>We review your request</h3>
+            <p>
+                Our team checks the details and replies with the outcome,
+                which may be a replacement, a refund or a request for more
+                information.
+            </p>
+        </div>
+    </div>
+
+    <div class="step-row">
+        <div class="step-no">4</div>
+        <div>
+            <h3>Receive your refund</h3>
+            <p>
+                Approved refunds are sent to your original payment method. It
+                can take a few business days to appear in your account,
+                depending on your bank or payment provider.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="panel policy">
+
+    <h2>Failed or duplicate payments</h2>
+    <p>
+        If your payment could not be verified, your order stays unpaid and no
+        money is usually deducted. If money was deducted but your order was
+        not confirmed, or you were charged twice, contact us with your order
+        number and the payment details from your bank or Razorpay receipt.
+        Any amount charged in error is refunded to your original payment
+        method.
+    </p>
+
+    <h2>Cancellations</h2>
+    <p>
+        To cancel an order, contact us as early as possible. Orders that have
+        not been dispatched can usually be cancelled and refunded.
+    </p>
+
+    <p>
+        See also our <a href="{% url 'pages:faqs' %}#returns">Returns &amp; Refunds FAQs</a>
+        and <a href="{% url 'pages:terms' %}">Terms &amp; Conditions</a>.
+    </p>
+
+</div>
+
+{% endblock %}

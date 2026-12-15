@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Order Placed | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-wrap {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    .success-hero {
+        background: linear-gradient(120deg, #0c831f 0%, #19b83a 50%, #ffd23f 130%);
+        border-radius: 28px;
+        padding: 36px 28px;
+        color: #fff;
+        text-align: center;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .success-hero::before,
+    .success-hero::after {
+        content: "🎉";
+        position: absolute;
+        font-size: 46px;
+        opacity: .35;
+    }
+
+    .success-hero::before { left: 22px; top: 16px; }
+    .success-hero::after  { right: 22px; bottom: 12px; }
+
+    .check-circle {
+        width: 88px;
+        height: 88px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: #fff;
+        color: #0c831f;
+        display: grid;
+        place-items: center;
+        font-size: 48px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+        animation: pop .5s ease-out;
+    }
+
+    @keyframes pop {
+        0%   { transform: scale(.4); opacity: 0; }
+        70%  { transform: scale(1.12); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    .success-hero h1 {
+        font-size: 32px;
+        font-weight: 800;
+        margin: 0 0 6px;
+    }
+
+    .success-hero p {
+        margin: 0;
+        font-weight: 500;
+        opacity: .95;
+    }
+
+    .email-note {
+        display: inline-block;
+        margin-top: 14px;
+        background: rgba(255, 255, 255, .22);
+        padding: 7px 16px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    /* ---------- Summary panel ---------- */
+    .panel {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 24px;
+        padding: 26px;
+        box-shadow: 0 8px 24px rgba(91, 31, 166, .08);
+    }
+
+    .panel-title {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .panel-title .badge-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #8a2be2;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    .done-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 0;
+        border-bottom: 1px dashed #e4d8f7;
+    }
+
+    .done-item:last-of-type {
+        border-bottom: 0;
+    }
+
+    .item-img {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        flex-shrink: 0;
+    }
+
+    .item-img-placeholder {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #b9a6d9;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .item-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .item-name {
+        font-weight: 700;
+        margin: 0 0 3px;
+        color: #1c1c28;
+    }
+
+    .item-qty {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        background: #f1e8ff;
+        color: #5b1fa6;
+        padding: 2px 10px;
+        border-radius: 999px;
+    }
+
+    .item-cost {
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .done-total {
+        display: flex;
+        justify-content: space-between;
+        border-top: 2px dashed #e4d8f7;
+        margin-top: 8px;
+        padding-top: 16px;
+        font-size: 22px;
+        font-weight: 800;
+        color: #1c1c28;
+    }
+
+    .delivery-note {
+        margin-top: 14px;
+        background: #eaf8ec;
+        color: #0c831f;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 10px 14px;
+        border-radius: 12px;
+    }
+
+    .action-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+    }
+
+    .btn-main {
+        flex: 1;
+        text-align: center;
+        padding: 13px 20px;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #5b1fa6, #ff3269);
+        color: #fff !important;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-main:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(255, 50, 105, .35);
+    }
+
+    .btn-alt {
+        flex: 1;
+        text-align: center;
+        padding: 12px 20px;
+        border-radius: 14px;
+        border: 1.5px solid #ff3269;
+        background: #fff0f4;
+        color: #ff3269;
+        font-weight: 700;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-alt:hover {
+        background: #ff3269;
+        color: #fff;
+    }
+
+    @media (max-width: 576px) {
+        .success-hero h1 { font-size: 26px; }
+        .panel { padding: 18px; }
+        .success-hero::before,
+        .success-hero::after { display: none; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="success-wrap">
+
+    <!-- Success hero -->
+    <div class="success-hero">
+
+        <div class="check-circle">
+            <i class="bi bi-check-lg"></i>
+        </div>
+
+        <h1>Thank you!</h1>
+
+        <p>Your order #{{ order.id }} has been placed and payment received.</p>
+
+        <span class="email-note">
+            <i class="bi bi-envelope-check"></i>
+            A confirmation has been noted for {{ order.email }}
+        </span>
+
+    </div>
+
+
+    <!-- Order summary -->
+    <div class="panel">
+
+        <div class="panel-title">
+            <span class="badge-icon"><i class="bi bi-receipt"></i></span>
+            Order Summary
+        </div>
+
+        {% for item in order.items.all %}
+
+            <div class="done-item">
+
+                {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}"
+                         alt="{{ item.product.name }}"
+                         class="item-img">
+                {% else %}
+                    <div class="item-img-placeholder">
+                        <i class="bi bi-image"></i>
+                    </div>
+                {% endif %}
+
+                <div class="item-info">
+                    <p class="item-name">{{ item.product.name }}</p>
+                    <span class="item-qty">{{ item.quantity }} x ₹{{ item.price }}</span>
+                </div>
+
+                <div class="item-cost">₹{{ item.get_cost }}</div>
+
+            </div>
+
+        {% endfor %}
+
+        <div class="done-total">
+            <span>Total</span>
+            <span>₹{{ order.get_total_cost }}</span>
+        </div>
+
+        <div class="delivery-note">
+              🛍️ Everything you need, delivered to your doorstep!
+        </div>
+
+        <div class="action-row">
+
+            <a href="{% url 'products:list' %}" class="btn-main">
+                <i class="bi bi-bag"></i> Continue Shopping
+            </a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'orders:detail' order.id %}" class="btn-alt">
+                    <i class="bi bi-box-seam"></i> View Order
+                </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

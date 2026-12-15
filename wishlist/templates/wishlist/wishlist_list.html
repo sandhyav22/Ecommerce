@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wish-hero {
+        background: linear-gradient(120deg, #ff3269 0%, #ff7a3d 50%, #ffc837 100%);
+        border-radius: 24px;
+        padding: 24px 30px;
+        color: #fff;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 26px;
+    }
+
+    .wish-hero h1 {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .wish-hero p {
+        margin: 4px 0 0;
+        opacity: .95;
+        font-weight: 500;
+    }
+
+    .count-pill {
+        background: rgba(255, 255, 255, .25);
+        backdrop-filter: blur(6px);
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-weight: 600;
+    }
+
+    /* ---------- Product cards ---------- */
+    .product-card {
+        height: 100%;
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 20px;
+        padding: 12px;
+        transition: transform .2s, box-shadow .2s;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 30px rgba(91, 31, 166, .18);
+    }
+
+    .image-wrap {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+    }
+
+    .product-image {
+        height: 200px;
+        width: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform .3s;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.07);
+    }
+
+    .image-placeholder {
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #b9a6d9;
+        font-size: 55px;
+    }
+
+    /* Remove (heart) button on image */
+    .wish-form {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        margin: 0;
+        z-index: 2;
+    }
+
+    .wish-btn {
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+        color: #ff3269;
+        font-size: 16px;
+        display: grid;
+        place-items: center;
+        transition: .2s;
+        padding: 0;
+    }
+
+    .wish-btn:hover {
+        transform: scale(1.12);
+        background: #fff0f4;
+    }
+
+    .oos-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, .65);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: #dc3545;
+        letter-spacing: .5px;
+    }
+
+    .product-details {
+        padding: 6px 4px 4px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .product-name {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 10px 0 6px;
+        line-height: 1.3;
+        min-height: 40px;
+    }
+
+    .product-name a {
+        color: #1c1c28;
+        text-decoration: none;
+    }
+
+    .product-name a:hover {
+        color: #5b1fa6;
+    }
+
+    .stock-tag {
+        display: inline-block;
+        width: fit-content;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 6px;
+    }
+
+    .stock-tag.in  { background: #eaf8ec; color: #0c831f; }
+    .stock-tag.out { background: #ffe8ee; color: #d91e4f; }
+
+    .card-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 12px;
+    }
+
+    .product-price {
+        font-size: 18px;
+        font-weight: 800;
+        color: #1c1c28;
+    }
+
+    .btn-view {
+        border: 1.5px solid #ff3269;
+        color: #ff3269;
+        background: #fff0f4;
+        font-weight: 800;
+        font-size: 13px;
+        padding: 8px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-view:hover {
+        background: #ff3269;
+        color: #fff;
+    }
+
+    .remove-link {
+        margin: 10px 0 0;
+    }
+
+    .remove-link button {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: #7a7a8c;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 6px;
+        border-radius: 10px;
+        transition: .2s;
+    }
+
+    .remove-link button:hover {
+        background: #fff0f4;
+        color: #d91e4f;
+    }
+
+    /* ---------- Empty state ---------- */
+    .empty-wish {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 24px;
+        padding: 70px 20px;
+        text-align: center;
+    }
+
+    .empty-wish .icon-circle {
+        width: 110px;
+        height: 110px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        display: grid;
+        place-items: center;
+        font-size: 48px;
+        color: #ff3269;
+    }
+
+    .empty-wish h3 {
+        font-weight: 800;
+    }
+
+    @media (max-width: 576px) {
+        .wish-hero h1 { font-size: 24px; }
+        .product-image,
+        .image-placeholder { height: 170px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Hero -->
+<div class="wish-hero">
+
+    <div>
+        <h1><i class="bi bi-heart-fill"></i> My Wishlist</h1>
+        <p>Your favourite picks, saved for later ⚡</p>
+    </div>
+
+    <div class="count-pill">
+        {{ items|length }} Item{{ items|length|pluralize }}
+    </div>
+
+</div>
+
+
+{% if items %}
+
+<div class="row g-4">
+
+    {% for item in items %}
+
+        <div class="col-6 col-md-4 col-lg-3">
+
+            <div class="product-card">
+
+                <!-- Image -->
+                <div class="image-wrap">
+
+                    <a href="{% url 'products:detail' item.product.slug %}"
+                       class="text-decoration-none">
+
+                        {% if item.product.image %}
+
+                            <img src="{{ item.product.image.url }}"
+                                 alt="{{ item.product.name }}"
+                                 class="product-image">
+
+                        {% else %}
+
+                            <div class="image-placeholder">
+                                <i class="bi bi-image"></i>
+                            </div>
+
+                        {% endif %}
+
+                    </a>
+
+                    <!-- Heart: remove from wishlist -->
+                    <form method="post"
+                          action="{% url 'wishlist:toggle' item.product.id %}"
+                          class="wish-form">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="next"
+                               value="{% url 'wishlist:list' %}">
+
+                        <button type="submit"
+                                class="wish-btn"
+                                aria-label="Remove from wishlist"
+                                title="Remove from wishlist">
+                            <i class="bi bi-heart-fill"></i>
+                        </button>
+
+                    </form>
+
+                    {% if not item.product.in_stock %}
+                        <div class="oos-overlay">OUT OF STOCK</div>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Details -->
+                <div class="product-details">
+
+                    <h3 class="product-name">
+                        <a href="{% url 'products:detail' item.product.slug %}">
+                            {{ item.product.name }}
+                        </a>
+                    </h3>
+
+                    {% if item.product.in_stock %}
+                        <span class="stock-tag in">
+                            <i class="bi bi-check-circle"></i> In Stock
+                        </span>
+                    {% else %}
+                        <span class="stock-tag out">
+                            <i class="bi bi-x-circle"></i> Out of Stock
+                        </span>
+                    {% endif %}
+
+                    <div class="card-bottom">
+
+                        <div class="product-price">
+                            ₹{{ item.product.price }}
+                        </div>
+
+                        <a href="{% url 'products:detail' item.product.slug %}"
+                           class="btn-view">
+                            VIEW
+                        </a>
+
+                    </div>
+
+                    <!-- Text remove button -->
+                    <form method="post"
+                          action="{% url 'wishlist:toggle' item.product.id %}"
+                          class="remove-link">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="next"
+                               value="{% url 'wishlist:list' %}">
+
+                        <button type="submit">
+                            <i class="bi bi-trash3"></i> Remove
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<!-- Empty wishlist -->
+<div class="empty-wish">
+
+    <div class="icon-circle">
+        <i class="bi bi-heart"></i>
+    </div>
+
+    <h3>Your wishlist is empty</h3>
+
+    <p class="text-muted">
+        Tap the heart on any product to save it here.
+    </p>
+
+    <a href="{% url 'products:list' %}" class="btn btn-success px-4 py-2 mt-2">
+        <i class="bi bi-bag"></i> Browse products
+    </a>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

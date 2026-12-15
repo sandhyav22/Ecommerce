@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}{% block page_title %}Support{% endblock %} | E-Basket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-hero {
+        background: linear-gradient(120deg, #5b1fa6 0%, #8a2be2 55%, #ff3269 100%);
+        border-radius: 24px;
+        padding: 28px 32px;
+        color: #fff;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .page-hero h1 {
+        font-size: 32px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .page-hero p {
+        margin: 6px 0 0;
+        opacity: .92;
+        font-weight: 500;
+    }
+
+    .hero-icon {
+        width: 74px;
+        height: 74px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, .22);
+        display: grid;
+        place-items: center;
+        font-size: 36px;
+    }
+
+    /* Page switcher chips */
+    .page-nav {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 4px 2px 14px;
+        margin-bottom: 8px;
+        scrollbar-width: thin;
+    }
+
+    .page-chip {
+        flex: 0 0 auto;
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: #fff;
+        border: 2px solid #ece4fb;
+        color: #3d0f75;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .page-chip:hover {
+        border-color: #5b1fa6;
+        color: #5b1fa6;
+        transform: translateY(-2px);
+    }
+
+    .page-chip.active {
+        background: linear-gradient(90deg, #5b1fa6, #8a2be2);
+        border-color: transparent;
+        color: #fff;
+    }
+
+    /* Shared panels */
+    .panel {
+        background: #fff;
+        border: 1px solid #efe8fb;
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 8px 24px rgba(91, 31, 166, .08);
+        margin-bottom: 24px;
+    }
+
+    .panel-title {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .badge-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f3e8ff, #ffe8f0);
+        color: #8a2be2;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    /* Policy text pages */
+    .policy h2 {
+        font-size: 19px;
+        font-weight: 800;
+        color: #3d0f75;
+        margin: 26px 0 10px;
+    }
+
+    .policy h2:first-of-type {
+        margin-top: 4px;
+    }
+
+    .policy p,
+    .policy li {
+        color: #4a4a5a;
+        line-height: 1.85;
+        font-weight: 500;
+    }
+
+    .policy ul {
+        padding-left: 22px;
+    }
+
+    .updated-tag {
+        display: inline-block;
+        background: #f1e8ff;
+        color: #5b1fa6;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 4px 14px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+    }
+
+    .note-box {
+        background: #fff7e0;
+        border-radius: 16px;
+        padding: 14px 18px;
+        color: #7a5200;
+        font-weight: 500;
+        line-height: 1.7;
+        margin: 14px 0;
+    }
+
+    /* Contact card */
+    .contact-row {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 11px 0;
+        border-bottom: 1px dashed #e4d8f7;
+        font-weight: 500;
+        color: #3a3a4a;
+    }
+
+    .contact-row:last-child {
+        border-bottom: 0;
+    }
+
+    .contact-row i {
+        color: #8a2be2;
+        font-size: 18px;
+        margin-top: 2px;
+    }
+
+    .contact-row a {
+        color: #5b1fa6;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .contact-row a:hover {
+        color: #ff3269;
+    }
+
+    @media (max-width: 576px) {
+        .page-hero { padding: 22px; }
+        .page-hero h1 { font-size: 25px; }
+        .hero-icon { display: none; }
+        .panel { padding: 20px; }
+    }
+</style>
+{% block page_css %}{% endblock %}
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Hero -->
+<div class="page-hero">
+
+    <div>
+        <h1>{% block hero_title %}Support{% endblock %}</h1>
+        <p>{% block hero_sub %}{% endblock %}</p>
+    </div>
+
+    <div class="hero-icon">
+        {% block hero_icon %}<i class="bi bi-headset"></i>{% endblock %}
+    </div>
+
+</div>
+
+
+<!-- Page switcher -->
+<div class="page-nav">
+
+    <a href="{% url 'pages:help' %}"
+       class="page-chip {% if request.resolver_match.url_name == 'help' %}active{% endif %}">
+        Help Center
+    </a>
+
+    <a href="{% url 'pages:faqs' %}"
+       class="page-chip {% if request.resolver_match.url_name == 'faqs' %}active{% endif %}">
+        FAQs
+    </a>
+
+    <a href="{% url 'pages:returns' %}"
+       class="page-chip {% if request.resolver_match.url_name == 'returns' %}active{% endif %}">
+        Return Policy
+    </a>
+
+    <a href="{% url 'pages:privacy' %}"
+       class="page-chip {% if request.resolver_match.url_name == 'privacy' %}active{% endif %}">
+        Privacy Policy
+    </a>
+
+    <a href="{% url 'pages:terms' %}"
+       class="page-chip {% if request.resolver_match.url_name == 'terms' %}active{% endif %}">
+        Terms &amp; Conditions
+    </a>
+
+</div>
+
+
+{% block page_content %}{% endblock %}
+
+{% endblock %}

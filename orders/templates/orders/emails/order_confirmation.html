@@ -1,0 +1,45 @@
+<!DOCTYPE	html>
+<html>
+<body	style="font-family:	Arial,	sans-serif;	color:	#222;">
+		<h2>Thanks	for	your	order,	{{	order.full_name	}}!</h2>
+		<p>We've	received	your	payment	and	your	order	is	being	processed.
+</p>
+		<p><strong>Order	#{{	order.id	}}</strong><br>
+		Placed	on	{{	order.created_at|date:"d	M	Y,	H:i"	}}</p>
+		<table	style="border-collapse:	collapse;	width:	100%;">
+				<thead>
+						<tr>
+								<th	style="text-align:left;	border-bottom:1px	solid	#ddd;	
+padding:6px;">Item</th>
+								<th	style="text-align:left;	border-bottom:1px	solid	#ddd;	
+padding:6px;">Qty</th>
+								<th	style="text-align:left;	border-bottom:1px	solid	#ddd;	
+padding:6px;">Price</th>
+						</tr>
+				</thead>
+				<tbody>
+						{%	for	item	in	order.items.all	%}
+						<tr>
+								<td	style="padding:6px;	border-bottom:1px	solid	#eee;">{{	
+item.product.name	}}</td>
+								<td	style="padding:6px;	border-bottom:1px	solid	#eee;">{{	
+item.quantity	}}</td>
+								<td	style="padding:6px;	border-bottom:1px	solid	#eee;">₹{{	
+item.get_cost	}}</td>
+						</tr>
+						{%	endfor	%}
+				</tbody>
+		</table>
+		<p	style="font-size:16px;"><strong>Total:	₹{{	order.get_total_cost	
+}}</strong></p>
+		<h3>Shipping	to</h3>
+		<p>
+				{{	order.address_line1	}}{%	if	order.address_line2	%},	{{	
+order.address_line2	}}{%	endif	%}<br>
+				{{	order.city	}},	{{	order.state	}}	{{	order.postal_code	}}
+		</p>
+		<p><a	href="{{	order_url	}}">View	your	order</a></p>
+		<p	style="color:#888;	font-size:12px;">Thanks	for	shopping	with	
+us!</p>
+</body>
+</html>
