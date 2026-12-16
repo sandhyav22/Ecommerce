@@ -9,21 +9,31 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+import os
 from pathlib import Path
+
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# ---------------------------------------------------------------------------
+# Core / security
+# ---------------------------------------------------------------------------
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-s#ew^ajr0g0$7&*58&c83rsn=puzygy^z-b(d^rg$^57&b0d&-'
+# Render sets the RENDER environment variable automatically, so:
+#   - on Render  -> DEBUG is False
+#   - on your PC -> DEBUG is True (no setup needed)
+DEBUG = 'RENDER' not in os.environ
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Set SECRET_KEY in the Render dashboard. The fallback is for local use only.
+SECRET_KEY = os.environ.get('SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'dev-only-insecure-key-change-me'
+    else:
+        raise RuntimeError('SECRET_KEY environment variable is not set.')
 
 ALLOWED_HOSTS = [
     'localhost',
@@ -31,8 +41,25 @@ ALLOWED_HOSTS = [
     '.onrender.com',
 ]
 
+# Render also exposes the exact hostname of your service.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
-# Application definition
+# Needed so form posts (login, checkout, etc.) work over HTTPS on Render.
+CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com']
+
+if not DEBUG:
+    # Render terminates HTTPS at its proxy and forwards the original scheme.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+
+# ---------------------------------------------------------------------------
+# Applications
+# ---------------------------------------------------------------------------
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -65,7 +92,7 @@ ROOT_URLCONF = 'ecommerce.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        "DIRS":	[BASE_DIR	/	"templates"],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -80,19 +107,29 @@ TEMPLATES = [
 WSGI_APPLICATION = 'ecommerce.wsgi.application'
 
 
+# ---------------------------------------------------------------------------
 # Database
-# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+# ---------------------------------------------------------------------------
+# On Render, set DATABASE_URL (from your Render PostgreSQL instance).
+# Locally, with no DATABASE_URL, it falls back to SQLite.
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
+        conn_max_age=600,
+    )
 }
 
 
-# Password validation
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
+# ---------------------------------------------------------------------------
+# Authentication
+# ---------------------------------------------------------------------------
+
+AUTH_USER_MODEL = 'accounts.User'
+
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'accounts:profile'
+LOGOUT_REDIRECT_URL = 'products:list'
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -110,61 +147,75 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+# ---------------------------------------------------------------------------
 # Internationalization
-# https://docs.djangoproject.com/en/6.1/topics/i18n/
+# ---------------------------------------------------------------------------
 
 LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'UTC'
-
+TIME_ZONE = 'Asia/Kolkata'
 USE_I18N = True
-
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
+# ---------------------------------------------------------------------------
+# Static and media files
+# ---------------------------------------------------------------------------
 
-STATIC_URL = 'static/'
-
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Only add this if you have a project-level static/ folder next to manage.py.
+# Django warns (or errors in some setups) if a listed folder doesn't exist.
+_static_dir = BASE_DIR / 'static'
+if _static_dir.exists():
+    STATICFILES_DIRS = [_static_dir]
+
 STORAGES = {
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
     },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
 }
 
+# NOTE: Render's free disk is wiped on every redeploy, so uploaded product
+# images in media/ will disappear. Use Cloudinary (or similar) for real use.
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
-MEDIA_URL	=	"/media/"
-MEDIA_ROOT	=	BASE_DIR	/	"media"
+# ---------------------------------------------------------------------------
+# Razorpay (set both values in the Render dashboard)
+# ---------------------------------------------------------------------------
    
 
 RAZORPAY_KEY_ID = 'rzp_test_RVjVMbjY8VJ3jM'
 RAZORPAY_KEY_SECRET = 'qKv4tYBC1RwrmZrwu9nF0LJW'  
+
+
+
+
+
+# ---------------------------------------------------------------------------
 # Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-#
-
-AUTH_USER_MODEL = "accounts.User"
-
-
-LOGIN_URL	=	"accounts:login"
-LOGIN_REDIRECT_URL	=	"accounts:profile"
-LOGOUT_REDIRECT_URL	=	"products:list"
-
-
+# ---------------------------------------------------------------------------
+# Use a NEW Gmail app password, stored only in environment variables.
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
+
 EMAIL_HOST_USER = 'mails4sandhya22@gmail.com'
 EMAIL_HOST_PASSWORD = 'choc hgpd lzrz opuh'
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+
+# Uncomment to print emails in the terminal while developing locally:
+# if DEBUG:
+#     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
